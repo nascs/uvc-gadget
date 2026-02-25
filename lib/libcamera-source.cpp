@@ -62,14 +62,15 @@ struct libcamera_source {
 
 void libcamera_source::mapBuffer(const std::unique_ptr<FrameBuffer> &buffer)
 {
+	const auto &planes = buffer->planes();
 	size_t buffer_size = 0;
 
-	for (unsigned int i = 0; i < buffer->planes().size(); i++) {
-		const FrameBuffer::Plane &plane = buffer->planes()[i];
-		buffer_size += plane.length;
+	for (unsigned int i = 0; i < planes.size(); i++) {
+               const FrameBuffer::Plane &plane = planes[i];
+	       buffer_size += plane.length;
+	       if (i == planes.size() - 1 ||
+                       plane.fd.get() != planes[i + 1].fd.get()) {
 
-		if (i == buffer->planes().size() - 1 ||
-			plane.fd.get() != buffer->planes()[i + 1].fd.get()) {
 			void *memory = mmap(NULL, buffer_size, PROT_READ | PROT_WRITE,
 						MAP_SHARED, plane.fd.get(), 0);
 			mapped_buffers_[buffer.get()] =
